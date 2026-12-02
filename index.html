@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERSONALITY LAB - 性格診断</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg,#fdf2f8,#eee9ff);
+  font-family: -apple-system,BlinkMacSystemFont,sans-serif;
+  color: #454052;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 540px;
+  margin: auto;
+  padding: 24px 18px 50px;
+}
+
+.logo {
+  text-align: center;
+  letter-spacing: 4px;
+  font-size: 12px;
+  color: #927ba9;
+  margin: 20px 0 30px;
+}
+
+section {
+  background: white;
+  border-radius: 26px;
+  padding: 30px 22px;
+  box-shadow: 0 12px 40px #8265a51a;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1 {
+  font-size: 26px;
+  line-height: 1.6;
+  color: #625078;
+}
+
+h2 {
+  font-size: 23px;
+  line-height: 1.6;
+  margin: 30px 0 25px;
+}
+
+h3 {
+  color: #8c6aaa;
+  font-size: 17px;
+}
+
+p {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.icon {
+  font-size: 65px;
+  color: #bca2db;
+}
+
+.info {
+  background: #f8f4fc;
+  border-radius: 16px;
+  padding: 18px;
+  line-height: 1.8;
+  margin: 25px 0;
+}
+
+button {
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(120deg,#b49bd8,#db9ebc);
+  color: white;
+  width: 100%;
+  padding: 17px;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 14px;
+  cursor: pointer;
+}
+
+.sub {
+  background: #f3eff8;
+  color: #89769e;
+}
+
+.navigation {
+  display: flex;
+  gap: 12px;
+}
+
+textarea {
+  width: 100%;
+  height: 140px;
+  border: 1px solid #ded5eb;
+  border-radius: 15px;
+  padding: 16px;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+  background: #fcfaff;
+  outline-color: #b49bd8;
+}
+
+#count,.label {
+  color: #9b83b8;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.track {
+  height: 8px;
+  background: #eee8f5;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+#bar {
+  height: 100%;
+  background: #b49bd8;
+  transition: width .3s;
+}
+
+.report {
+  text-align: left;
+}
+
+.report h3 {
+  margin-top: 30px;
+  border-bottom: 1px solid #eee5f4;
+  padding-bottom: 10px;
+}
+
+.small {
+  font-size: 12px;
+  color: #958c9e;
+}
+
+.spinner {
+  width: 55px;
+  height: 55px;
+  border: 5px solid #eee8f5;
+  border-top-color: #b49bd8;
+  border-radius: 50%;
+  margin: 30px auto;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.item {
+  text-align: left;
+  background: #f9f6fc;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.item b {
+  font-size: 13px;
+  color: #8c6aaa;
+}
+
+.item div {
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.footer {
+  text-align: center;
+  color: #a99ab8;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<div class="logo">PERSONALITY LAB</div>
+
+<section id="start">
+
+<div class="icon">✧</div>
+
+<h1>
+あなたの本質がわかる<br>
+性格診断
+</h1>
+
+<p>
+日常の好みや価値観から、<br>
+あなたらしさを発見しましょう。
+</p>
+
+<div class="info">
+全65問・自由回答式<br>
+所要時間：約10〜15分
+</div>
+
+<p class="small">
+正解や不正解はありません。<br>
+思いついたことを自由に回答してください。<br>
+答えにくい質問はスキップできます。
+</p>
+
+<button onclick="startQuiz()">
+診断を始める
+</button>
+
+<button id="fullButton" class="sub" onclick="openFullPage()">
+全画面で開く
+</button>
+
+<p class="small">
+娯楽用の診断です。回答は自動送信されません。
+</p>
+
+</section>
+
+<section id="quiz" hidden>
+
+<div id="count"></div>
+
+<div class="track">
+<div id="bar"></div>
+</div>
+
+<h2 id="question"></h2>
+
+<textarea id="answer" placeholder="自由に回答してください"></textarea>
+
+<button onclick="nextQuestion()">
+次へ
+</button>
+
+<div class="navigation">
+
+<button class="sub" onclick="back()">
+戻る
+</button>
+
+<button class="sub" onclick="skip()">
+スキップ
+</button>
+
+</div>
+
+</section>
+
+<section id="loading" hidden>
+
+<div class="spinner"></div>
+
+<h2>診断結果を準備しています</h2>
+
+<p>もう少しお待ちください。</p>
+
+</section>
+
+<section id="result" hidden>
+
+<div class="icon">✧</div>
+
+<div class="label">PERSONALITY TYPE</div>
+
+<h1>
+繊細な心を持つ<br>
+知的な冒険家タイプ
+</h1>
+
+<div class="report">
+
+<h3>01｜あなたの基本性格</h3>
+
+<p>
+あなたは思いやりがあり、責任感が強く、
+周囲の人の気持ちを大切にする人です。
+人に何かを教えたり、成長を見守ったりすることに
+向いており、特に小学校の先生のような仕事は、
+あなたの優しさや誠実さを活かせる職業です。
+</p>
+
+<h3>02｜あなたの内面</h3>
+
+<p>
+少し心配性なところがあり、
+相手の表情や反応を気にしすぎてしまう
+傾向があります。
+自分の気持ちよりも相手の気持ちを優先するため、
+なかなか本音を伝えられず、
+知らず知らずのうちにストレスを
+ため込んでしまうこともあるでしょう。
+</p>
+
+<h3>03｜あなたの趣味と価値観</h3>
+
+<p>
+読書が好きで、知らない世界や新しい価値観に
+触れることに喜びを感じます。
+海外の映画や音楽にも魅力を感じやすく、
+海外旅行はあなたにとって
+特別な楽しみの一つです。
+異なる文化や美しい景色に触れることが、
+あなたの人生を豊かにしてくれるでしょう。
+</p>
+
+<h3>04｜あなたの食生活</h3>
+
+<p>
+海外が好きな一面とは対照的に、
+食事では日本ならではの和食を好む傾向があります。
+甘いものはそれほど頻繁には食べず、
+毎日きちんと朝・昼・晩の3食を食べることで、
+生活のリズムや心の安定を感じるタイプです。
+食事を抜くと、どこかしっくりこないと
+感じることもあるでしょう。
+</p>
+
+<h3>05｜あなたが本当に嬉しいこと</h3>
+
+<p>
+あなたには少し意外な一面があります。
+「優しいね」「可愛いね」と言われることも
+嬉しいですが、それ以上に
+「面白いね」と思ってもらえることに、
+大きな喜びを感じる人です。
+</p>
+
+<p>
+自分の言葉や行動で大切な人を笑顔にできた瞬間に、
+あなたらしい幸せを感じるのでしょう。
+</p>
+
+<h3>06｜総合診断</h3>
+
+<p>
+周囲への気遣いを忘れず、
+知的好奇心とユーモアを持ち合わせたあなた。
+繊細な心と、新しい世界へ踏み出す冒険心の
+両方を持っています。
+</p>
+
+<p>
+信頼できる人の前では、
+もっと自分の好きなものや本音を
+自由に表現してもいいのかもしれません。
+</p>
+
+</div>
+
+<p class="small">
+この結果は事前に用意された娯楽用の文章であり、
+科学的な心理分析ではありません。
+</p>
+
+<button onclick="showAnswers()">
+回答一覧を見る
+</button>
+
+</section>
+
+<section id="summary" hidden>
+
+<h1>あなたの回答一覧</h1>
+
+<p>
+すべての回答を確認できます。<br>
+共有するかどうかは自由に選べます。
+</p>
+
+<div id="list"></div>
+
+<button onclick="copyAnswers()">
+回答をコピーする
+</button>
+
+<button class="sub" onclick="show('result')">
+診断結果に戻る
+</button>
+
+<textarea id="copyArea" hidden readonly></textarea>
+
+</section>
+
+<div class="footer">PERSONALITY LAB</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+"疲れた時に食べたくなるものは？",
+"落ち込んだ時に食べたくなるものは？",
+"甘いお菓子を買うなら？",
+"しょっぱいお菓子を買うなら？",
+"好きなコンビニスイーツは？",
+"好きなコンビニのホットスナックは？",
+"好きなアイスは？",
+"好きなチョコレートは？",
+"好きなケーキは？",
+"好きなフルーツは？",
+"好きなパンは？",
+"好きなおにぎりの具は？",
+"好きなジュースは？",
+"スタバでよく頼むものは？",
+"寒い日に飲みたくなるものは？",
+"お祭りの屋台で必ず買うものは？",
+"ご褒美として食べたいものは？",
+"朝ごはんに出てきたら嬉しいものは？",
+"手料理を作ってもらうなら何がいい？",
+"好きな外食チェーン店は？",
+"一番好きな色は？",
+"身につけるなら何色が好き？",
+"好きな花は？",
+"好きな香りは？",
+"好きなキャラクターは？",
+"好きな動物は？",
+"好きなブランドは？",
+"好きなアクセサリーは？",
+"ゴールドとシルバーならどっちが好き？",
+"好きな服装は？",
+"好きな柄やデザインは？",
+"1000円以内でもらったら嬉しいものは？",
+"5000円以内でもらったら嬉しいものは？",
+"自分では買わないけど、もらったら嬉しいものは？",
+"今ちょっと欲しいと思っているものは？",
+"仕事終わりに寄りたいお店は？",
+"近場で行きたい場所は？",
+"国内旅行で行きたい場所は？",
+"海外旅行で行きたい場所は？",
+"好きな景色は？",
+"好きな季節は？",
+"雨の日にしたいことは？",
+"一緒に見たい映画は？",
+"一緒にやってみたいことは？",
+"一緒に食べに行きたいものは？",
+"温泉旅行と観光旅行ならどっちが好き？",
+"誕生日はどんな過ごし方をしたい？",
+"仕事で疲れた日にしてほしいことは？",
+"落ち込んだ時にかけてほしい言葉は？",
+"朝起きてされると嬉しいことは？",
+"寝る前の好きな過ごし方は？",
+"一番リラックスできる瞬間は？",
+"家に常備しておきたいお菓子は？",
+"好きな入浴剤の香りは？",
+"休日に一番したいことは？",
+"最近ハマっていることは？",
+"ちょっとした幸せを感じる瞬間は？",
+"言われると嬉しい言葉は？",
+"どんなことを褒められると嬉しい？",
+"どんなサプライズなら嬉しい？",
+"手紙とプレゼントならどっちが嬉しい？",
+"何でもない日にもらったら嬉しいものは？",
+"記念日にしてもらいたいことは？",
+"どんな時に愛されていると感じる？",
+"大切な人に覚えておいてほしいことは？"
+
+];
+
+let index = 0;
+let answers = Array(questions.length).fill("");
+
+function show(id) {
+
+document.querySelectorAll("#app section")
+.forEach(s => {
+s.hidden = s.id !== id;
+});
+
+window.scrollTo(0,0);
+
+}
+
+function startQuiz() {
+
+show("quiz");
+render();
+
+}
+
+function render() {
+
+document.getElementById("count").textContent =
+"QUESTION " + (index + 1) + " / " + questions.length;
+
+document.getElementById("bar").style.width =
+((index + 1) / questions.length * 100) + "%";
+
+document.getElementById("question").textContent =
+questions[index];
+
+document.getElementById("answer").value =
+answers[index];
+
+}
+
+function nextQuestion() {
+
+answers[index] =
+document.getElementById("answer").value;
+
+advance();
+
+}
+
+function advance() {
+
+if(index < questions.length - 1) {
+
+index++;
+render();
+
+} else {
+
+show("loading");
+
+setTimeout(() => {
+show("result");
+},2500);
+
+}
+
+}
+
+function back() {
+
+answers[index] =
+document.getElementById("answer").value;
+
+if(index > 0) {
+
+index--;
+render();
+
+}
+
+}
+
+function skip() {
+
+answers[index] = "";
+advance();
+
+}
+
+function showAnswers() {
+
+const list = document.getElementById("list");
+
+list.replaceChildren();
+
+questions.forEach((q,i) => {
+
+const item = document.createElement("div");
+item.className = "item";
+
+const title = document.createElement("b");
+title.textContent = (i + 1) + ". " + q;
+
+const answer = document.createElement("div");
+answer.textContent = answers[i] || "未回答";
+
+item.append(title,answer);
+list.appendChild(item);
+
+});
+
+show("summary");
+
+}
+
+async function copyAnswers() {
+
+const text = questions.map((q,i) =>
+
+(i + 1) + ". " + q + "\n" +
+(answers[i] || "未回答")
+
+).join("\n\n");
+
+try {
+
+await navigator.clipboard.writeText(text);
+
+alert("回答一覧をコピーしました！");
+
+} catch(e) {
+
+const area = document.getElementById("copyArea");
+
+area.hidden = false;
+area.value = text;
+area.focus();
+area.select();
+
+alert("表示された文章を長押ししてコピーしてください。");
+
+}
+
+}
+
+function openFullPage() {
+
+const clone = document.documentElement.cloneNode(true);
+
+const button = clone.querySelector("#fullButton");
+
+if(button) {
+button.remove();
+}
+
+clone.querySelectorAll("#app section")
+.forEach(s => {
+s.hidden = s.id !== "start";
+});
+
+const html = "<!DOCTYPE html>" + clone.outerHTML;
+
+const blob = new Blob([html], {
+type: "text/html;charset=utf-8"
+});
+
+const url = URL.createObjectURL(blob);
+
+const tab = window.open(url,"_blank");
+
+if(!tab) {
+
+alert("別タブを開けませんでした。ポップアップの設定を確認してください。");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
